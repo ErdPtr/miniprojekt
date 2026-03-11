@@ -1,446 +1,153 @@
-﻿<!doctype html>
-<html lang="hu">
+<!doctype html>
+<html lang="hu" class="bg-neutral-950">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Notes</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notes</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 
-    <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            sans:    ['"DM Sans"', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              400: '#e8c97a',
+              500: '#c9a84c',
+            },
+          },
+          animation: {
+            'fade-down': 'fadeDown 0.6s ease both',
+            'fade-up':   'fadeUp 0.5s ease both',
+          },
+          keyframes: {
+            fadeDown: {
+              from: { opacity: '0', transform: 'translateY(-16px)' },
+              to:   { opacity: '1', transform: 'translateY(0)' },
+            },
+            fadeUp: {
+              from: { opacity: '0', transform: 'translateY(16px)' },
+              to:   { opacity: '1', transform: 'translateY(0)' },
+            },
+          },
+        },
+      },
+    }
+  </script>
 
-        :root {
-            --bg: #0f0f0f;
-            --surface: #181818;
-            --border: #2a2a2a;
-            --accent: #c9a84c;
-            --accent2: #e8c97a;
-            --text: #e8e3da;
-            --muted: #6b6560;
-            --danger: #c0392b;
-            --success: #27ae60;
-            --radius: 12px;
-        }
-
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'DM Sans', sans-serif;
-            font-weight: 300;
-            min-height: 100vh;
-            padding: 48px 20px 80px;
-        }
-
-            /* Subtle grain overlay */
-            body::before {
-                content: '';
-                position: fixed;
-                inset: 0;
-                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-                pointer-events: none;
-                z-index: 0;
-                opacity: 0.6;
-            }
-
-        .container {
-            max-width: 680px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Header */
-        header {
-            margin-bottom: 52px;
-            animation: fadeDown 0.6s ease both;
-        }
-
-        .header-eyebrow {
-            font-family: 'DM Sans', sans-serif;
-            font-size: 11px;
-            font-weight: 500;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            color: var(--accent);
-            margin-bottom: 10px;
-        }
-
-        h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(2rem, 5vw, 3rem);
-            font-weight: 600;
-            line-height: 1.1;
-            color: var(--text);
-        }
-
-            h1 span {
-                color: var(--accent);
-            }
-
-        .header-line {
-            width: 48px;
-            height: 2px;
-            background: var(--accent);
-            margin-top: 18px;
-            border-radius: 2px;
-        }
-
-        /* Form card */
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 32px;
-            margin-bottom: 40px;
-            animation: fadeUp 0.5s ease both;
-            animation-delay: 0.1s;
-        }
-
-        .card-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.1rem;
-            font-weight: 400;
-            color: var(--muted);
-            margin-bottom: 24px;
-            letter-spacing: 0.02em;
-        }
-
-        .field {
-            margin-bottom: 16px;
-        }
-
-        label {
-            display: block;
-            font-size: 11px;
-            font-weight: 500;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--muted);
-            margin-bottom: 8px;
-        }
-
-        input, textarea {
-            width: 100%;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 14px 16px;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 15px;
-            font-weight: 300;
-            color: var(--text);
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-            resize: vertical;
-        }
-
-            input::placeholder, textarea::placeholder {
-                color: var(--muted);
-            }
-
-            input:focus, textarea:focus {
-                border-color: var(--accent);
-                box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.12);
-            }
-
-        textarea {
-            min-height: 120px;
-        }
-
-        button[type="submit"] {
-            width: 100%;
-            background: var(--accent);
-            color: #0f0f0f;
-            border: none;
-            border-radius: 8px;
-            padding: 15px 24px;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 13px;
-            font-weight: 500;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            cursor: pointer;
-            margin-top: 8px;
-            transition: background 0.2s, transform 0.15s, opacity 0.2s;
-        }
-
-            button[type="submit"]:hover {
-                background: var(--accent2);
-                transform: translateY(-1px);
-            }
-
-            button[type="submit"]:active {
-                transform: translateY(0);
-            }
-
-            button[type="submit"]:disabled {
-                opacity: 0.5;
-                cursor: not-allowed;
-                transform: none;
-            }
-
-        /* Toast */
-        #toast {
-            position: fixed;
-            bottom: 32px;
-            left: 50%;
-            transform: translateX(-50%) translateY(20px);
-            padding: 12px 24px;
-            border-radius: 50px;
-            font-size: 13px;
-            font-weight: 500;
-            letter-spacing: 0.04em;
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.3s ease;
-            z-index: 999;
-            white-space: nowrap;
-        }
-
-            #toast.show {
-                opacity: 1;
-                transform: translateX(-50%) translateY(0);
-            }
-
-            #toast.success {
-                background: var(--success);
-                color: #fff;
-            }
-
-            #toast.error {
-                background: var(--danger);
-                color: #fff;
-            }
-
-        /* Notes section */
-        .section-header {
-            display: flex;
-            align-items: baseline;
-            gap: 12px;
-            margin-bottom: 20px;
-            animation: fadeUp 0.5s ease both;
-            animation-delay: 0.2s;
-        }
-
-        .section-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.35rem;
-            font-weight: 600;
-        }
-
-        .note-count {
-            font-size: 12px;
-            color: var(--muted);
-            font-weight: 400;
-            letter-spacing: 0.06em;
-        }
-
-        /* Note cards */
-        #list {
-            display: grid;
-            gap: 16px;
-        }
-
-        .note-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 24px 28px;
-            animation: fadeUp 0.4s ease both;
-            transition: border-color 0.2s, transform 0.2s;
-        }
-
-            .note-card:hover {
-                border-color: #3a3a3a;
-                transform: translateY(-2px);
-            }
-
-            .note-card h3 {
-                font-family: 'Playfair Display', serif;
-                font-size: 1.1rem;
-                font-weight: 600;
-                color: var(--text);
-                margin-bottom: 10px;
-                line-height: 1.3;
-            }
-
-            .note-card p {
-                font-size: 14px;
-                line-height: 1.7;
-                color: #a09890;
-                margin-bottom: 16px;
-                white-space: pre-wrap;
-            }
-
-        .note-meta {
-            font-size: 11px;
-            letter-spacing: 0.08em;
-            color: var(--muted);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-            .note-meta::before {
-                content: '';
-                display: inline-block;
-                width: 4px;
-                height: 4px;
-                border-radius: 50%;
-                background: var(--accent);
-            }
-
-        /* Empty & loading states */
-        .state-msg {
-            text-align: center;
-            padding: 48px 24px;
-            color: var(--muted);
-            font-size: 14px;
-            animation: fadeUp 0.4s ease both;
-        }
-
-            .state-msg .icon {
-                font-size: 2rem;
-                margin-bottom: 12px;
-                display: block;
-                opacity: 0.5;
-            }
-
-        .spinner {
-            width: 24px;
-            height: 24px;
-            border: 2px solid var(--border);
-            border-top-color: var(--accent);
-            border-radius: 50%;
-            animation: spin 0.7s linear infinite;
-            margin: 0 auto 12px;
-        }
-
-        /* Animations */
-        @keyframes fadeDown {
-            from {
-                opacity: 0;
-                transform: translateY(-16px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes fadeUp {
-            from {
-                opacity: 0;
-                transform: translateY(16px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-    </style>
+  <style>
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+  </style>
 </head>
 
-<body>
-    <div class="container">
+<body class="font-sans font-light text-stone-100 min-h-screen px-5 py-12 pb-20">
 
-        <header>
-            <p class="header-eyebrow">Supabase · Mini Projekt</p>
-            <h1>Az én <span>Jegyzeteim</span></h1>
-            <div class="header-line"></div>
-        </header>
+  <div class="max-w-xl mx-auto relative z-10">
 
-        <div class="card">
-            <p class="card-title">Új bejegyzés</p>
-            <form id="noteForm">
-                <div class="field">
-                    <label for="title">Cím</label>
-                    <input id="title" type="text" placeholder="Add meg a cím..." required />
-                </div>
-                <div class="field">
-                    <label for="content">Tartalom</label>
-                    <textarea id="content" placeholder="Írd ide a jegyzeted..." required></textarea>
-                </div>
-                <button type="submit" id="submitBtn">Mentés</button>
-            </form>
+    <header class="mb-14 animate-fade-down">
+      <p class="text-xs font-medium tracking-widest uppercase text-gold-500 mb-2">
+        Supabase · Mini Projekt
+      </p>
+      <h1 class="font-display text-4xl md:text-5xl font-semibold leading-tight">
+        Az én <span class="text-gold-500">Jegyzeteim</span>
+      </h1>
+      <div class="w-12 h-0.5 bg-gold-500 mt-4 rounded-full"></div>
+    </header>
+
+    <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-8 mb-10 animate-fade-up [animation-delay:0.1s]">
+      <p class="font-display text-neutral-500 mb-6 tracking-wide">Új bejegyzés</p>
+
+      <form id="noteForm">
+        <div class="mb-4">
+          <label for="title" class="block text-xs font-medium tracking-widest uppercase text-neutral-500 mb-2">Cím</label>
+          <input
+            id="title" type="text" placeholder="Add meg a cím..." required
+            class="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-4 py-3.5 text-sm text-stone-100 placeholder-neutral-600 outline-none transition focus:border-gold-500 focus:ring-2 focus:ring-gold-500/10"
+          />
         </div>
 
-        <div class="section-header">
-            <h2 class="section-title">Bejegyzések</h2>
-            <span class="note-count" id="noteCount"></span>
+        <div class="mb-4">
+          <label for="content" class="block text-xs font-medium tracking-widest uppercase text-neutral-500 mb-2">Tartalom</label>
+          <textarea
+            id="content" placeholder="Írd ide a jegyzeted..." required rows="5"
+            class="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-4 py-3.5 text-sm text-stone-100 placeholder-neutral-600 outline-none transition focus:border-gold-500 focus:ring-2 focus:ring-gold-500/10 resize-y"
+          ></textarea>
         </div>
 
-        <div id="list"></div>
-
+        <button
+          type="submit" id="submitBtn"
+          class="w-full bg-gold-500 hover:bg-gold-400 text-neutral-950 text-xs font-medium tracking-widest uppercase rounded-lg py-4 mt-1 transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0"
+        >Mentés</button>
+      </form>
     </div>
 
-    <div id="toast"></div>
+    <div class="flex items-baseline gap-3 mb-5 animate-fade-up [animation-delay:0.2s]">
+      <h2 class="font-display text-xl font-semibold">Bejegyzések</h2>
+      <span id="noteCount" class="text-xs text-neutral-500 tracking-wide"></span>
+    </div>
 
-    <script>
-    // ── Konfiguráció ──────────────────────────────────────────────
+    <div id="list" class="flex flex-col gap-4"></div>
+  </div>
+
+  <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 translate-y-5 opacity-0 pointer-events-none px-6 py-3 rounded-full text-xs font-medium tracking-wide transition-all duration-300 whitespace-nowrap z-50"></div>
+
+  <script>
     const SUPABASE_URL      = "https://agjpxdpmcztykcjzneop.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFnanB4ZHBtY3p0eWtjanpuZW9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMxMzUxMTgsImV4cCI6MjA4ODcxMTExOH0.YYTM14YGzx5RYg3a8C3cj3qGzea612hOI6n5wLklPhY";
 
-    // ── Supabase kliens ───────────────────────────────────────────
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // ── DOM referenciák ───────────────────────────────────────────
     const form      = document.getElementById("noteForm");
     const listEl    = document.getElementById("list");
     const submitBtn = document.getElementById("submitBtn");
     const countEl   = document.getElementById("noteCount");
     const toastEl   = document.getElementById("toast");
 
-    // ── Segédfüggvények ───────────────────────────────────────────
-
-    /** XSS ellen: szöveget biztonságosan alakít HTML-lé */
     function escapeHtml(text) {
       const div = document.createElement("div");
       div.textContent = text ?? "";
       return div.innerHTML;
     }
 
-    /** Dátum formázása olvashatóan (pl. "2024. márc. 5. 14:32") */
     function formatDate(iso) {
       if (!iso) return "";
       return new Date(iso).toLocaleString("hu-HU", {
-        year:   "numeric",
-        month:  "short",
-        day:    "numeric",
-        hour:   "2-digit",
-        minute: "2-digit",
+        year: "numeric", month: "short", day: "numeric",
+        hour: "2-digit", minute: "2-digit",
       });
     }
 
-    /** Rövid ideig megjelenő értesítés (toast) */
     let toastTimer;
     function showToast(message, type = "success") {
       clearTimeout(toastTimer);
       toastEl.textContent = message;
-      toastEl.className   = `show ${type}`;
-      toastTimer = setTimeout(() => { toastEl.className = ""; }, 3000);
+      const base = "fixed bottom-8 left-1/2 -translate-x-1/2 px-6 py-3 rounded-full text-xs font-medium tracking-wide transition-all duration-300 whitespace-nowrap z-50";
+      const colors = type === "success" ? "bg-emerald-600 text-white" : "bg-red-700 text-white";
+      toastEl.className = `${base} ${colors} opacity-100 translate-y-0`;
+      toastTimer = setTimeout(() => {
+        toastEl.className = `${base} ${colors} opacity-0 translate-y-5 pointer-events-none`;
+      }, 3000);
     }
 
-    // ── Betöltés ──────────────────────────────────────────────────
     async function loadNotes() {
-      // Töltés jelző
       listEl.innerHTML = `
-        <div class="state-msg">
-          <div class="spinner"></div>
+        <div class="text-center py-12 text-neutral-500 text-sm">
+          <div class="w-6 h-6 border-2 border-neutral-700 border-t-yellow-600 rounded-full animate-spin mx-auto mb-3"></div>
           <p>Betöltés…</p>
         </div>`;
       countEl.textContent = "";
@@ -451,10 +158,9 @@
         .order("created_at", { ascending: false });
 
       if (error) {
-        console.error("SELECT hiba:", error);
         listEl.innerHTML = `
-          <div class="state-msg">
-            <span class="icon">⚠️</span>
+          <div class="text-center py-12 text-neutral-500 text-sm">
+            <span class="text-3xl block mb-3 opacity-50">⚠️</span>
             <p>Lekérdezési hiba: ${escapeHtml(error.message)}</p>
           </div>`;
         return;
@@ -462,30 +168,29 @@
 
       if (!data || data.length === 0) {
         listEl.innerHTML = `
-          <div class="state-msg">
-            <span class="icon">📭</span>
+          <div class="text-center py-12 text-neutral-500 text-sm">
+            <span class="text-3xl block mb-3 opacity-50">📭</span>
             <p>Még nincsenek jegyzetek. Hozd létre az elsőt!</p>
           </div>`;
-        countEl.textContent = "";
         return;
       }
 
       countEl.textContent = `${data.length} bejegyzés`;
 
-      // Kártyák megjelenítése; delay-t adunk minden cardnak, hogy lépcsős legyen
       listEl.innerHTML = data.map((note, i) => `
-        <div class="note-card" style="animation-delay:${i * 0.06}s">
-          <h3>${escapeHtml(note.title)}</h3>
-          <p>${escapeHtml(note.content)}</p>
-          <span class="note-meta">${escapeHtml(formatDate(note.created_at))}</span>
+        <div class="bg-neutral-900 border border-neutral-800 hover:border-neutral-700 rounded-xl px-7 py-6 transition hover:-translate-y-0.5 animate-fade-up" style="animation-delay:${i * 0.06}s">
+          <h3 class="font-display text-lg font-semibold text-stone-100 mb-2 leading-snug">${escapeHtml(note.title)}</h3>
+          <p class="text-sm leading-relaxed text-neutral-400 mb-4 whitespace-pre-wrap">${escapeHtml(note.content)}</p>
+          <span class="text-xs text-neutral-600 tracking-wide flex items-center gap-1.5">
+            <span class="w-1 h-1 rounded-full bg-yellow-600 inline-block"></span>
+            ${escapeHtml(formatDate(note.created_at))}
+          </span>
         </div>
       `).join("");
     }
 
-    // ── Mentés ────────────────────────────────────────────────────
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-
       const title   = document.getElementById("title").value.trim();
       const content = document.getElementById("content").value.trim();
 
@@ -494,7 +199,6 @@
         return;
       }
 
-      // Gomb letiltása mentés közben (megakadályozza a dupla beküldést)
       submitBtn.disabled    = true;
       submitBtn.textContent = "Mentés…";
 
@@ -507,7 +211,6 @@
       submitBtn.textContent = "Mentés";
 
       if (error) {
-        console.error("INSERT hiba:", error);
         showToast("Mentési hiba: " + error.message, "error");
         return;
       }
@@ -517,8 +220,7 @@
       loadNotes();
     });
 
-    // ── Indítás ───────────────────────────────────────────────────
     loadNotes();
-    </script>
+  </script>
 </body>
 </html>
